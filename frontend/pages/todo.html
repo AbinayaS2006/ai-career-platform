@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List - AI Career Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --sidebar-bg: #0f172a;
+            --sidebar-text: #94a3b8;
+            --sidebar-active: #38bdf8;
+            --body-bg: #f1f5f9;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--body-bg);
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 1.5rem;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-brand {
+            color: var(--sidebar-active);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--sidebar-active);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+        }
+        
+        .todo-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .add-task-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(14, 165, 233, 0.15);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3);
+        }
+        
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-pill {
+            background: white;
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .stat-pill.total { color: var(--primary); }
+        .stat-pill.completed { color: #10b981; }
+        .stat-pill.pending { color: #f59e0b; }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: none;
+            background: white;
+            color: #64748b;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .todo-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .todo-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .todo-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+        
+        .todo-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .todo-checkbox:hover {
+            border-color: var(--primary);
+        }
+        
+        .todo-checkbox.checked {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+        
+        .todo-content {
+            flex: 1;
+        }
+        
+        .todo-title {
+            font-weight: 500;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+        
+        .todo-desc {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        .todo-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+        }
+        
+        .todo-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-icon:hover {
+            background: #f3f4f6;
+            color: var(--primary);
+        }
+        
+        .btn-icon.delete:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+        
+        .modal-content {
+            border-radius: 16px;
+            border: none;
+        }
+        
+        .modal-header {
+            border-bottom: none;
+            padding: 1.5rem 1.5rem 0;
+        }
+        
+        .modal-body {
+            padding: 1rem 1.5rem;
+        }
+        
+        .modal-footer {
+            border-top: none;
+            padding: 0 1.5rem 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-robot"></i>
+            <span>AI Career</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="/dashboard.html"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+            <li><a href="/interview.html"><i class="bi bi-mic-fill"></i><span>Interview</span></a></li>
+            <li><a href="/ats.html"><i class="bi bi-file-text-fill"></i><span>ATS Scoring</span></a></li>
+            <li><a href="/performance.html"><i class="bi bi-graph-up"></i><span>Performance</span></a></li>
+            <li><a href="/todo.html" class="active"><i class="bi bi-check2-square"></i><span>To-Do List</span></a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="todo-container">
+            <h1 class="page-title"><i class="bi bi-check2-square me-2"></i>To-Do List</h1>
+
+            <!-- Stats -->
+            <div class="stats-row" id="statsRow">
+                <span class="stat-pill total">Total: <span id="totalCount">0</span></span>
+                <span class="stat-pill completed">Completed: <span id="completedCount">0</span></span>
+                <span class="stat-pill pending">Pending: <span id="pendingCount">0</span></span>
+            </div>
+
+            <!-- Add Task -->
+            <div class="add-task-card">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="newTaskInput" placeholder="What needs to be done?" onkeypress="handleEnter(event)">
+                    <button class="btn btn-primary" onclick="addTask()">
+                        <i class="bi bi-plus-lg"></i> Add Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-tabs">
+                <button class="filter-btn active" onclick="setFilter('all')">All</button>
+                <button class="filter-btn" onclick="setFilter('pending')">Pending</button>
+                <button class="filter-btn" onclick="setFilter('completed')">Completed</button>
+            </div>
+
+            <!-- Todo List -->
+            <ul class="todo-list" id="todoList"></ul>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="bi bi-clipboard-check"></i>
+                <h5>No tasks yet</h5>
+                <p>Add a task to get started with your career preparation!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editTaskId">
+                    <div class="mb-3">
+                        <label class="form-label">Task Title</label>
+                        <input type="text" class="form-control" id="editTaskTitle">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description (optional)</label>
+                        <textarea class="form-control" id="editTaskDesc" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reminder (optional)</label>
+                        <input type="datetime-local" class="form-control" id="editTaskReminder">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = 'http://127.0.0.1:5000';
+        let todos = [];
+        let currentFilter = 'all';
+        let editModal = null;
+
+        // Check authentication (skip if in demo mode - backend will handle it)
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            // Allow access without token (backend demo mode will handle auth)
+            if (!token) {
+                console.log('No token found - proceeding in demo mode');
+                // Create a mock token for demo mode to avoid localStorage errors
+                localStorage.setItem('token', 'demo_token');
+                localStorage.setItem('user', JSON.stringify({username: 'demo_user'}));
+            }
+            return true;
+        }
+
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            };
+        }
+
+        // Handle 401 errors
+        function handle401(response) {
+            if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/login.html';
+                return true;
+            }
+            return false;
+        }
+
+        async function loadTodos() {
+            try {
+                const response = await fetch(`${API_URL}/api/todo/?filter=${currentFilter}`, {
+                    headers: getAuthHeaders()
+                });
+                if (handle401(response)) return;
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    todos = data.todos || [];
+                    renderTodos();
+                    updateStats();
+                }
+            } catch (error) {
+                console.error('Error loading todos:', error);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_URL}/api/todo/stats`, {
+                    headers: getAuthHeaders()
+                });
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    document.getElementById('totalCount').textContent = data.stats.total;
+                    document.getElementById('completedCount').textContent = data.stats.completed;
+                    document.getElementById('pendingCount').textContent = data.stats.pending;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function updateStats() {
+            const total = todos.length;
+            const completed = todos.filter(t => t.is_completed).length;
+            const pending = total - completed;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('pendingCount').textContent = pending;
+        }
+
+        function renderTodos() {
+            const list = document.getElementById('todoList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (todos.length === 0) {
+                list.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            list.innerHTML = todos.map(todo => `
+                <li class="todo-item ${todo.is_completed ? 'completed' : ''}">
+                    <div class="todo-checkbox ${todo.is_completed ? 'checked' : ''}" onclick="toggleTodo(${todo.id})">
+                        ${todo.is_completed ? '<i class="bi bi-check"></i>' : ''}
+                    </div>
+                    <div class="todo-content">
+                        <div class="todo-title">${escapeHtml(todo.title)}</div>
+                        ${todo.description ? `<div class="todo-desc">${escapeHtml(todo.description)}</div>` : ''}
+                        ${todo.reminder_date ? `<div class="todo-meta"><i class="bi bi-clock"></i> ${formatDate(todo.reminder_date)}</div>` : ''}
+                    </div>
+                    <div class="todo-actions">
+                        <button class="btn-icon" onclick="openEditModal(${todo.id})" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn-icon delete" onclick="deleteTodo(${todo.id})" title="Delete">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        async function addTask() {
+            const input = document.getElementById('newTaskInput');
+            const title = input.value.trim();
+
+            if (!title) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/todo/`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ title })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    input.value = '';
+                    loadTodos();
+                }
+            } catch (error) {
+                console.error('Error adding todo:', error);
+            }
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        }
+
+        async function toggleTodo(id) {
+            try {
+                const response = await fetch(`${API_URL}/api/todo/${id}/toggle`, {
+                    method: 'PATCH',
+                    headers: getAuthHeaders()
+                });
+
+                if (response.ok) {
+                    loadTodos();
+                }
+            } catch (error) {
+                console.error('Error toggling todo:', error);
+            }
+        }
+
+        async function deleteTodo(id) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/todo/${id}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                if (response.ok) {
+                    loadTodos();
+                }
+            } catch (error) {
+                console.error('Error deleting todo:', error);
+            }
+        }
+
+        function openEditModal(id) {
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+
+            document.getElementById('editTaskId').value = todo.id;
+            document.getElementById('editTaskTitle').value = todo.title;
+            document.getElementById('editTaskDesc').value = todo.description || '';
+            document.getElementById('editTaskReminder').value = todo.reminder_date ? todo.reminder_date.slice(0, 16) : '';
+
+            editModal.show();
+        }
+
+        async function saveEdit() {
+            const id = document.getElementById('editTaskId').value;
+            const title = document.getElementById('editTaskTitle').value.trim();
+            const description = document.getElementById('editTaskDesc').value.trim();
+            const reminder_date = document.getElementById('editTaskReminder').value;
+
+            if (!title) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/todo/${id}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({
+                        title,
+                        description,
+                        reminder_date: reminder_date || null
+                    })
+                });
+
+                if (response.ok) {
+                    editModal.hide();
+                    loadTodos();
+                }
+            } catch (error) {
+                console.error('Error updating todo:', error);
+            }
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            loadTodos();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAuth()) {
+                editModal = new bootstrap.Modal(document.getElementById('editModal'));
+                loadTodos();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance - AI Career Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --sidebar-bg: #0f172a;
+            --sidebar-text: #94a3b8;
+            --sidebar-active: #38bdf8;
+            --body-bg: #f1f5f9;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--body-bg);
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 1.5rem;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-brand {
+            color: var(--sidebar-active);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--sidebar-active);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            height: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        .stat-trend {
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .trend-up { color: #10b981; }
+        .trend-down { color: #ef4444; }
+        .trend-neutral { color: #6b7280; }
+        
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .chart-title {
+            font-weight: 600;
+            color: #0f172a;
+            margin: 0;
+        }
+        
+        .chart-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-chart {
+            padding: 0.375rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-chart:hover,
+        .btn-chart.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .difficulty-chart-container {
+            height: 250px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .progress-bar-custom {
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .comparison-table {
+            width: 100%;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .comparison-table th {
+            font-weight: 600;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        
+        .badge-difficulty {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .badge-easy { background: #d1fae5; color: #065f46; }
+        .badge-medium { background: #fef3c7; color: #92400e; }
+        .badge-hard { background: #fee2e2; color: #991b1b; }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+        
+        .refresh-btn {
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-robot"></i>
+            <span>AI Career</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="/dashboard.html"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+            <li><a href="/interview.html"><i class="bi bi-mic-fill"></i><span>Interview</span></a></li>
+            <li><a href="/ats.html"><i class="bi bi-file-text-fill"></i><span>ATS Scoring</span></a></li>
+            <li><a href="/performance.html" class="active"><i class="bi bi-graph-up"></i><span>Performance</span></a></li>
+            <li><a href="/todo.html"><i class="bi bi-check2-square"></i><span>To-Do List</span></a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-title">
+            <span><i class="bi bi-graph-up me-2"></i>Performance Tracking</span>
+            <button class="refresh-btn" onclick="loadPerformanceData()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-value" id="totalInterviews">0</div>
+                    <div class="stat-label">Total Interviews</div>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill" id="totalProgress" style="width: 0%; background: var(--primary);"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-value" id="completedInterviews">0</div>
+                    <div class="stat-label">Completed</div>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill" id="completedProgress" style="width: 0%; background: #10b981;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-value" id="avgScore">0</div>
+                    <div class="stat-label">Average Score</div>
+                    <div class="stat-trend" id="improvementTrend">
+                        <i class="bi bi-arrow-up"></i> <span id="trendValue">0</span>
+                    </div>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill" id="avgProgress" style="width: 0%; background: #8b5cf6;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-value" id="highestScore">0</div>
+                    <div class="stat-label">Highest Score</div>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill" id="highestProgress" style="width: 0%; background: #f59e0b;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Score Chart with Controls -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title"><i class="bi bi-graph-line me-2"></i>Score Progress Over Time</h5>
+                <div class="chart-controls">
+                    <button class="btn-chart active" onclick="switchChartType('line')">Line</button>
+                    <button class="btn-chart" onclick="switchChartType('bar')">Bar</button>
+                    <button class="btn-chart" onclick="switchChartType('radar')">Radar</button>
+                </div>
+            </div>
+            <div style="height: 300px;">
+                <canvas id="scoreChart"></canvas>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Difficulty Distribution Chart -->
+            <div class="col-md-5">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title"><i class="bi bi-pie-chart-fill me-2"></i>Difficulty Distribution</h5>
+                    </div>
+                    <div class="difficulty-chart-container">
+                        <canvas id="difficultyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Detailed Comparison Table -->
+            <div class="col-md-7">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title"><i class="bi bi-table me-2"></i>Performance by Difficulty</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>Difficulty</th>
+                                    <th>Count</th>
+                                    <th>Avg Score</th>
+                                    <th>Best Score</th>
+                                    <th>Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody id="difficultyTableBody">
+                                <tr>
+                                    <td><span class="badge-difficulty badge-easy">Easy</span></td>
+                                    <td id="tableEasyCount">0</td>
+                                    <td id="tableEasyAvg">0</td>
+                                    <td id="tableEasyBest">0</td>
+                                    <td>
+                                        <div class="progress-bar-custom" style="width: 100px;">
+                                            <div class="progress-fill" id="tableEasyBar" style="width: 0%; background: #10b981;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge-difficulty badge-medium">Medium</span></td>
+                                    <td id="tableMediumCount">0</td>
+                                    <td id="tableMediumAvg">0</td>
+                                    <td id="tableMediumBest">0</td>
+                                    <td>
+                                        <div class="progress-bar-custom" style="width: 100px;">
+                                            <div class="progress-fill" id="tableMediumBar" style="width: 0%; background: #f59e0b;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge-difficulty badge-hard">Hard</span></td>
+                                    <td id="tableHardCount">0</td>
+                                    <td id="tableHardAvg">0</td>
+                                    <td id="tableHardBest">0</td>
+                                    <td>
+                                        <div class="progress-bar-custom" style="width: 100px;">
+                                            <div class="progress-fill" id="tableHardBar" style="width: 0%; background: #ef4444;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity & Insights -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="chart-card">
+                    <h5 class="chart-title"><i class="bi bi-calendar-check me-2"></i>Activity Overview</h5>
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="stat-value" id="recentActivity30">0</div>
+                            <div class="stat-label">Last 30 Days</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-value" id="recentActivity7">0</div>
+                            <div class="stat-label">Last 7 Days</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-value" id="recentToday">0</div>
+                            <div class="stat-label">Today</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-card">
+                    <h5 class="chart-title"><i class="bi bi-lightbulb me-2"></i>Insights</h5>
+                    <div id="insightsContainer">
+                        <p class="text-muted">Complete interviews to see personalized insights.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State (shown when no data) -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="bi bi-graph-up-arrow"></i>
+            <h4>No Performance Data Yet</h4>
+            <p>Complete interviews to track your progress and see detailed analytics.</p>
+            <a href="/interview.html" class="btn btn-primary mt-3">
+                <i class="bi bi-mic-fill me-2"></i>Start Interview
+            </a>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="text-center">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
+            <p class="mt-2">Loading performance data...</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = 'http://127.0.0.1:5000';
+        let scoreChart = null;
+        let difficultyChart = null;
+        let currentChartType = 'line';
+        let performanceData = null;
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            // Allow access without token (backend demo mode will handle auth)
+            if (!token) {
+                console.log('No token found - proceeding in demo mode');
+                // Create a mock token for demo mode to avoid localStorage errors
+                localStorage.setItem('token', 'demo_token');
+                localStorage.setItem('user', JSON.stringify({username: 'demo_user'}));
+            }
+            return true;
+        }
+
+        function getAuthHeaders() {
+            return { 'Authorization': `Bearer ${localStorage.getItem('token')}` };
+        }
+
+        // Handle 401 errors
+        function handle401(response) {
+            if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/login.html';
+                return true;
+            }
+            return false;
+        }
+
+        async function loadPerformanceData() {
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                // Load main performance data
+                const response = await fetch(`${API_URL}/api/performance/`, {
+                    headers: getAuthHeaders()
+                });
+                if (handle401(response)) return;
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    performanceData = data;
+                    
+                    if (data.statistics.total_interviews === 0) {
+                        document.getElementById('emptyState').style.display = 'block';
+                    } else {
+                        document.getElementById('emptyState').style.display = 'none';
+                        updateStats(data.statistics);
+                        renderScoreChart(data.chart_data);
+                        generateInsights(data.statistics);
+                    }
+                }
+
+                // Load difficulty stats
+                const statsResponse = await fetch(`${API_URL}/api/performance/stats`, {
+                    headers: getAuthHeaders()
+                });
+                const statsData = await statsResponse.json();
+
+                if (statsResponse.ok && statsData.status === 'success') {
+                    updateDifficultyStats(statsData.difficulty_stats);
+                    renderDifficultyChart(statsData.difficulty_stats);
+                    document.getElementById('recentActivity30').textContent = statsData.recent_activity.last_30_days;
+                    document.getElementById('recentActivity7').textContent = statsData.recent_activity.last_7_days;
+                    document.getElementById('recentToday').textContent = statsData.recent_activity.today;
+                }
+            } catch (error) {
+                console.error('Error loading performance data:', error);
+            } finally {
+                document.getElementById('loadingOverlay').classList.remove('active');
+            }
+        }
+
+        function updateStats(stats) {
+            document.getElementById('totalInterviews').textContent = stats.total_interviews || 0;
+            document.getElementById('completedInterviews').textContent = stats.completed_interviews || 0;
+            document.getElementById('avgScore').textContent = stats.average_score || 0;
+            document.getElementById('highestScore').textContent = stats.highest_score || 0;
+            
+            // Update progress bars
+            const maxScore = 100;
+            document.getElementById('totalProgress').style.width = Math.min((stats.total_interviews / 50) * 100, 100) + '%';
+            document.getElementById('completedProgress').style.width = stats.total_interviews > 0 ? (stats.completed_interviews / stats.total_interviews) * 100 : 0 + '%';
+            document.getElementById('avgProgress').style.width = (stats.average_score / maxScore) * 100 + '%';
+            document.getElementById('highestProgress').style.width = (stats.highest_score / maxScore) * 100 + '%';
+            
+            const trend = stats.improvement_trend || 0;
+            const trendEl = document.getElementById('improvementTrend');
+            const trendValue = document.getElementById('trendValue');
+            
+            trendValue.textContent = Math.abs(trend).toFixed(1) + '%';
+            trendEl.className = 'stat-trend';
+            if (trend > 0) {
+                trendEl.classList.add('trend-up');
+                trendEl.innerHTML = `<i class="bi bi-trend-up text-success me-2"></i> +${trend.toFixed(1)}% improvement`;
+            } else if (trend < 0) {
+                trendEl.classList.add('trend-down');
+                trendEl.innerHTML = `<i class="bi bi-trend-down text-danger me-2"></i> ${trend.toFixed(1)}% decline`;
+            } else {
+                trendEl.classList.add('trend-neutral');
+                trendEl.innerHTML = `<i class="bi bi-dash-circle-fill text-muted me-2"></i> No change`;
+            }
+        }
+
+        function updateDifficultyStats(stats) {
+            // Update table
+            document.getElementById('tableEasyCount').textContent = stats.easy.count;
+            document.getElementById('tableEasyAvg').textContent = stats.easy.avg_score;
+            document.getElementById('tableEasyBest').textContent = stats.easy.best_score || 0;
+            document.getElementById('tableEasyBar').style.width = (stats.easy.avg_score / 100) * 100 + '%';
+            
+            document.getElementById('tableMediumCount').textContent = stats.medium.count;
+            document.getElementById('tableMediumAvg').textContent = stats.medium.avg_score;
+            document.getElementById('tableMediumBest').textContent = stats.medium.best_score || 0;
+            document.getElementById('tableMediumBar').style.width = (stats.medium.avg_score / 100) * 100 + '%';
+            
+            document.getElementById('tableHardCount').textContent = stats.hard.count;
+            document.getElementById('tableHardAvg').textContent = stats.hard.avg_score;
+            document.getElementById('tableHardBest').textContent = stats.hard.best_score || 0;
+            document.getElementById('tableHardBar').style.width = (stats.hard.avg_score / 100) * 100 + '%';
+        }
+
+        function renderScoreChart(chartData) {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            
+            if (scoreChart) {
+                scoreChart.destroy();
+            }
+
+            const isRadar = currentChartType === 'radar';
+            const config = {
+                type: currentChartType,
+                data: {
+                    labels: isRadar ? ['Avg Score', 'Best Score', 'Completion Rate', 'Consistency', 'Improvement'] : chartData.labels,
+                    datasets: [{
+                        label: 'Interview Score',
+                        data: isRadar ? 
+                            [performanceData.statistics.average_score, 
+                             performanceData.statistics.highest_score, 
+                             (performanceData.statistics.completed_interviews / performanceData.statistics.total_interviews) * 100,
+                             70, 
+                             Math.max(0, performanceData.statistics.improvement_trend + 50)] :
+                            chartData.scores,
+                        borderColor: '#0ea5e9',
+                        backgroundColor: isRadar ? 'rgba(14, 165, 233, 0.2)' : 'rgba(14, 165, 233, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: isRadar ? 3 : 5,
+                        pointBackgroundColor: '#0ea5e9',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: isRadar ? {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    } : {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            };
+
+            scoreChart = new Chart(ctx, config);
+        }
+
+        function renderDifficultyChart(stats) {
+            const ctx = document.getElementById('difficultyChart').getContext('2d');
+            
+            if (difficultyChart) {
+                difficultyChart.destroy();
+            }
+
+            const data = [stats.easy.count, stats.medium.count, stats.hard.count];
+            const total = data.reduce((a, b) => a + b, 0);
+
+            if (total === 0) {
+                ctx.font = '16px sans-serif';
+                ctx.fillStyle = '#94a3b8';
+                ctx.textAlign = 'center';
+                ctx.fillText('No data available', 125, 125);
+                return;
+            }
+
+            difficultyChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Easy', 'Medium', 'Hard'],
+                    datasets: [{
+                        data: data,
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                        borderColor: ['#fff', '#fff', '#fff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function switchChartType(type) {
+            currentChartType = type;
+            
+            // Update button states
+            document.querySelectorAll('.btn-chart').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (performanceData) {
+                renderScoreChart(performanceData.chart_data);
+            }
+        }
+
+        function generateInsights(stats) {
+            const insights = [];
+            
+            if (stats.improvement_trend > 5) {
+                insights.push('<p><i class="bi bi-trend-up text-success me-2"></i><strong>Great progress!</strong> Your scores are improving consistently.</p>');
+            }
+            
+            if (stats.average_score >= 80) {
+                insights.push('<p><i class="bi bi-star-fill text-warning me-2"></i><strong>Excellent performer!</strong> You maintain a high average score.</p>');
+            } else if (stats.average_score < 50) {
+                insights.push('<p><i class="bi bi-exclamation-circle text-info me-2"></i><strong>Keep practicing!</strong> Regular interviews will help improve your scores.</p>');
+            }
+            
+            if (stats.total_interviews >= 10) {
+                insights.push('<p><i class="bi bi-calendar-check text-primary me-2"></i><strong>Dedicated!</strong> You\'ve completed many interviews. Keep it up!</p>');
+            }
+            
+            if (stats.completed_interviews === stats.total_interviews && stats.total_interviews > 0) {
+                insights.push('<p><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Perfect completion rate!</strong> You complete all interviews you start.</p>');
+            }
+            
+            document.getElementById('insightsContainer').innerHTML = insights.length > 0 ? insights.join('') : '<p class="text-muted">Complete more interviews to see personalized insights.</p>';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAuth()) {
+                loadPerformanceData();
+            }
+        });
+    </script>
+</body>
+</html>

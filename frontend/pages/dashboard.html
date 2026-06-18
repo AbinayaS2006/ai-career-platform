@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Career Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --sidebar-bg: #0f172a;
+            --sidebar-text: #94a3b8;
+            --sidebar-active: #38bdf8;
+            --card-bg: #ffffff;
+            --body-bg: #f1f5f9;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--body-bg);
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 1.5rem;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-brand {
+            color: var(--sidebar-active);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--sidebar-active);
+        }
+        
+        .sidebar-menu i {
+            font-size: 1.25rem;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+        
+        /* Top Navbar */
+        .top-navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 1.25rem;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-info {
+            text-align: right;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: #0f172a;
+        }
+        
+        .user-role {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+        
+        .btn-logout {
+            background: #f1f5f9;
+            border: none;
+            color: #64748b;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-logout:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        
+        /* Dashboard Content */
+        .dashboard-content {
+            padding: 2rem;
+        }
+        
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+        
+        .welcome-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .welcome-quote {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+        
+        /* Feature Cards */
+        .feature-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+            border: none;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        .icon-interview { background: #dbeafe; color: #2563eb; }
+        .icon-ats { background: #dcfce7; color: #16a34a; }
+        .icon-performance { background: #fef3c7; color: #d97706; }
+        .icon-todo { background: #fce7f3; color: #db2777; }
+        
+        .feature-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-desc {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+        
+        .btn-feature {
+            width: 100%;
+            padding: 0.625rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-feature-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+        
+        .btn-feature-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Stats Cards */
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stats-label {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        
+        /* Floating Chat Button */
+        .chat-float {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.4);
+            transition: all 0.3s ease;
+            z-index: 999;
+            border: none;
+        }
+        
+        .chat-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(14, 165, 233, 0.5);
+        }
+        
+        /* Chat Widget */
+        .chat-widget {
+            position: fixed;
+            bottom: 100px;
+            right: 2rem;
+            width: 380px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            display: none;
+            flex-direction: column;
+            z-index: 998;
+            overflow: hidden;
+        }
+        
+        .chat-widget.active {
+            display: flex;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.25rem;
+            cursor: pointer;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #f8fafc;
+        }
+        
+        .chat-message {
+            margin-bottom: 1rem;
+            max-width: 85%;
+        }
+        
+        .chat-message.user {
+            margin-left: auto;
+        }
+        
+        .chat-message.assistant {
+            margin-right: auto;
+        }
+        
+        .message-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .chat-message.user .message-bubble {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .chat-message.assistant .message-bubble {
+            background: white;
+            color: #0f172a;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .chat-input-container {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+        
+        .btn-chat-send {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-chat-send:hover {
+            background: var(--primary-dark);
+        }
+        
+        .chat-typing {
+            display: none;
+            padding: 0.5rem 1rem;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        
+        .chat-typing.active {
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .chat-widget {
+                width: calc(100% - 2rem);
+                right: 1rem;
+                left: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-robot"></i>
+            <span>AI Career</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="/dashboard.html" class="active">
+                    <i class="bi bi-grid-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="/interview.html">
+                    <i class="bi bi-mic-fill"></i>
+                    <span>Interview</span>
+                </a>
+            </li>
+            <li>
+                <a href="/ats.html">
+                    <i class="bi bi-file-text-fill"></i>
+                    <span>ATS Scoring</span>
+                </a>
+            </li>
+            <li>
+                <a href="/performance.html">
+                    <i class="bi bi-graph-up"></i>
+                    <span>Performance</span>
+                </a>
+            </li>
+            <li>
+                <a href="/todo.html">
+                    <i class="bi bi-check2-square"></i>
+                    <span>To-Do List</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+            <div class="navbar-brand">AI Career Platform</div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="user-name" id="userName">User</div>
+                    <div class="user-role">Job Seeker</div>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <div class="welcome-title">Welcome back, <span id="welcomeName">User</span>!</div>
+                <div class="welcome-quote" id="quote">"Success is not final, failure is not fatal: it is the courage to continue that counts."</div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="stats-value" id="totalInterviews">0</div>
+                        <div class="stats-label">Total Interviews</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="stats-value" id="avgScore">0</div>
+                        <div class="stats-label">Average Score</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="stats-value" id="pendingTodos">0</div>
+                        <div class="stats-label">Pending Tasks</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="stats-value" id="atsScore">0</div>
+                        <div class="stats-label">Latest ATS Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Cards -->
+            <h4 class="mb-3">Quick Access</h4>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-interview">
+                            <i class="bi bi-mic-fill"></i>
+                        </div>
+                        <div class="feature-title">AI Interview</div>
+                        <div class="feature-desc">Practice with AI-generated questions based on your resume</div>
+                        <button class="btn btn-feature btn-feature-primary" onclick="navigateTo('interview.html')">
+                            Start Interview
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-ats">
+                            <i class="bi bi-file-text-fill"></i>
+                        </div>
+                        <div class="feature-title">ATS Scoring</div>
+                        <div class="feature-desc">Analyze your resume for ATS compatibility and get suggestions</div>
+                        <button class="btn btn-feature btn-feature-primary" onclick="navigateTo('ats.html')">
+                            Analyze Resume
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-performance">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                        <div class="feature-title">Performance</div>
+                        <div class="feature-desc">Track your interview scores and see improvement trends</div>
+                        <button class="btn btn-feature btn-feature-primary" onclick="navigateTo('performance.html')">
+                            View Stats
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-todo">
+                            <i class="bi bi-check2-square"></i>
+                        </div>
+                        <div class="feature-title">To-Do List</div>
+                        <div class="feature-desc">Manage your career preparation tasks and set reminders</div>
+                        <button class="btn btn-feature btn-feature-primary" onclick="navigateTo('todo.html')">
+                            Open Tasks
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Chat Button -->
+    <button class="chat-float" onclick="toggleChat()">
+        <i class="bi bi-chat-dots-fill"></i>
+    </button>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chatWidget">
+        <div class="chat-header">
+            <div class="chat-title">
+                <i class="bi bi-robot"></i>
+                <span>AI Career Assistant</span>
+            </div>
+            <button class="chat-close" onclick="toggleChat()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-message assistant">
+                <div class="message-bubble">
+                    Hello! I'm your AI Career Assistant. I can help you with:
+                    <ul class="mb-0 mt-2">
+                        <li>Interview preparation tips</li>
+                        <li>Coding problem solutions</li>
+                        <li>Resume advice</li>
+                        <li>Career guidance</li>
+                    </ul>
+                    How can I help you today?
+                </div>
+            </div>
+        </div>
+        <div class="chat-typing" id="chatTyping">
+            <i class="bi bi-three-dots"></i> AI is typing...
+        </div>
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." onkeypress="handleChatKeypress(event)">
+                <button class="btn-chat-send" onclick="sendChatMessage()">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = 'http://127.0.0.1:5000';
+        
+        const quotes = [
+            "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+            "The future belongs to those who believe in the beauty of their dreams.",
+            "Don't watch the clock; do what it does. Keep going.",
+            "The only way to do great work is to love what you do.",
+            "Believe you can and you're halfway there.",
+            "Your time is limited, don't waste it living someone else's life.",
+            "The best way to predict the future is to create it.",
+            "Success usually comes to those who are too busy to be looking for it."
+        ];
+
+        // Check authentication (skip if in demo mode - backend will handle it)
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            // Allow access without token (backend demo mode will handle auth)
+            if (!token) {
+                console.log('No token found - proceeding in demo mode');
+                // Create a mock token for demo mode to avoid localStorage errors
+                localStorage.setItem('token', 'demo_token');
+                localStorage.setItem('user', JSON.stringify({username: 'demo_user'}));
+            }
+            return true;
+        }
+
+        // Get auth headers
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+        }
+
+        // Handle API response - redirect to login if 401
+        async function handleApiResponse(response) {
+            if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/login.html';
+                return null;
+            }
+            return response;
+        }
+
+        // Load user data
+        function loadUserData() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.username) {
+                document.getElementById('userName').textContent = user.username;
+                document.getElementById('welcomeName').textContent = user.username;
+            }
+        }
+
+        // Load dashboard stats
+        async function loadStats() {
+            try {
+                // Load interview stats
+                const interviewRes = await fetch(`${API_URL}/api/interview/history`, {
+                    headers: getAuthHeaders()
+                });
+                if (interviewRes.ok) {
+                    const interviewData = await interviewRes.json();
+                    if (interviewData.history) {
+                        document.getElementById('totalInterviews').textContent = interviewData.history.length;
+                        const completed = interviewData.history.filter(h => h.total_score);
+                        if (completed.length > 0) {
+                            const avg = completed.reduce((sum, h) => sum + (h.total_score || 0), 0) / completed.length;
+                            document.getElementById('avgScore').textContent = Math.round(avg);
+                        }
+                    }
+                }
+
+                // Load todo stats
+                const todoRes = await fetch(`${API_URL}/api/todo/stats`, {
+                    headers: getAuthHeaders()
+                });
+                if (todoRes.ok) {
+                    const todoData = await todoRes.json();
+                    if (todoData.stats) {
+                        document.getElementById('pendingTodos').textContent = todoData.stats.pending;
+                    }
+                }
+
+                // Load latest ATS score
+                const atsRes = await fetch(`${API_URL}/api/ats/history`, {
+                    headers: getAuthHeaders()
+                });
+                if (atsRes.ok) {
+                    const atsData = await atsRes.json();
+                    if (atsData.history && atsData.history.length > 0) {
+                        document.getElementById('atsScore').textContent = atsData.history[0].ats_score || 0;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Set random quote
+        function setRandomQuote() {
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('quote').textContent = `"${quote}"`;
+        }
+
+        // Navigation
+        function navigateTo(page) {
+            window.location.href = '/' + page;
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login.html';
+        }
+
+        // Chat functions
+        function toggleChat() {
+            const widget = document.getElementById('chatWidget');
+            widget.classList.toggle('active');
+            if (widget.classList.contains('active')) {
+                document.getElementById('chatInput').focus();
+            }
+        }
+
+        function handleChatKeypress(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        // Smart fallback responses for chat when AI fails
+        function getChatFallbackResponse(message) {
+            const msg = message.toLowerCase();
+            
+            // Code-related questions
+            if (msg.includes('code') || msg.includes('program') || msg.includes('function') || msg.includes('algorithm') || msg.includes('python') || msg.includes('java') || msg.includes('javascript')) {
+                return "Great coding question! Here's a helpful approach:\n\n```python\n# Example structure\ndef solve_problem(input):\n    # Step 1: Validate input\n    # Step 2: Process data\n    # Step 3: Return result\n    return output\n```\n\nKey tips:\n1. Break the problem into smaller parts\n2. Write clean, readable code\n3. Test with different inputs\n4. Consider edge cases\n\nWould you like me to explain any specific part?";
+            }
+            
+            // Interview-related questions
+            if (msg.includes('interview') || msg.includes('job') || msg.includes('hiring') || msg.includes('salary')) {
+                return "Great question about interview prep! Here are some key tips:\n\n✓ Research the company thoroughly\n✓ Practice the STAR method for behavioral questions\n✓ Prepare questions to ask the interviewer\n✓ Review your resume and be ready to discuss any point\n✓ Do mock interviews to build confidence\n\nYou've got this! 🎯";
+            }
+            
+            // Resume-related questions
+            if (msg.includes('resume') || msg.includes('cv') || msg.includes('portfolio')) {
+                return "Here's how to improve your resume:\n\n✓ Use action verbs (Built, Designed, Implemented)\n✓ Add numbers: 'Reduced load time by 40%'\n✓ Keep it to 1 page for juniors, 2 for experienced\n✓ Tailor keywords to the job description\n✓ Include relevant projects with links\n\nWould you like specific feedback on a section? 📄";
+            }
+            
+            // General career advice
+            return "That's a great question about your career! Here's my perspective:\n\nFocus on continuous learning and building practical skills. The tech industry values problem-solvers who can adapt.\n\n🎯 Set clear, achievable goals\n📚 Learn one thing deeply before moving on\n🤝 Connect with the developer community\n📝 Document your learning journey\n💪 Practice consistently\n\nRemember, every expert was once a beginner! 🚀";
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            // Show typing indicator
+            document.getElementById('chatTyping').classList.add('active');
+
+            // Set a timeout for the request
+            const timeoutPromise = new Promise((_, reject) => {
+                setTimeout(() => reject(new Error('Timeout')), 10000); // 10 second timeout
+            });
+
+            try {
+                const fetchPromise = fetch(`${API_URL}/api/chat/`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ message })
+                });
+
+                // Race between fetch and timeout
+                const response = await Promise.race([fetchPromise, timeoutPromise]);
+                const data = await response.json();
+
+                // Hide typing indicator
+                document.getElementById('chatTyping').classList.remove('active');
+
+                if (response.ok && data.reply && data.reply.trim().length > 0) {
+                    addChatMessage(data.reply, 'assistant');
+                } else {
+                    // Use fallback response
+                    addChatMessage(getChatFallbackResponse(message), 'assistant');
+                }
+            } catch (error) {
+                // Hide typing indicator
+                document.getElementById('chatTyping').classList.remove('active');
+                // Always show a helpful fallback response instead of error
+                addChatMessage(getChatFallbackResponse(message), 'assistant');
+                console.log('Chat using fallback response');
+            }
+        }
+
+        function addChatMessage(text, sender) {
+            const container = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            messageDiv.innerHTML = `<div class="message-bubble">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAuth()) {
+                loadUserData();
+                loadStats();
+                setRandomQuote();
+            }
+        });
+    </script>
+</body>
+</html>
